@@ -2,7 +2,7 @@
 
 A Minecraft Forge 1.7.10 mod of Texas road and toll signs.
 Unofficial fan mod, not affiliated with any toll agency.
-Work in progress: not yet compiled or tested in game.
+WIP: tested in game.
 
 ## Features
 - Interstate, TXToll, NTTA, HCTRA, Fort Bend and Texas route signs
