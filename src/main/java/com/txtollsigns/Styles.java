@@ -169,6 +169,9 @@ public final class Styles {
         add("fortbend", "fb_right", 0.8000F, 0.6453F);
         add("fortbend", "fb_curve_right", 0.8000F, 0.6453F);
         add("fortbend", "fb_curve_left", 0.8000F, 0.6453F);
+        add("fortbend", "fbp", 0.8750F, 1.0000F);
+        add("arrows", "tag_only_wide", 1.6000F, 0.5594F);
+        add("arrows", "tag_only_nocash", 2.0000F, 1.1992F);
     }
 
     public static List<Style> group(String group) {

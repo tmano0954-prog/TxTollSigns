@@ -76,3 +76,6 @@ Lettering for Series C, D, E, E(M) and F is drawn from Roadgeek 2014 (MIT, see t
 - Control box: crouch + hit (or crouch + right-click). Modes: Off, Auto, Manual, Flash red, Flash yellow. Manual takes
   green, yellow, delay, turn arrow, arrow yellow and start offset in seconds.
 - Each light is Phase A (main street) or B (cross street), set in its editor.
+
+- New: Fort Bend Parkway (FBP) shield, wide TAG ONLY plates (Arrows and Plates tab), and brown fluted pole blocks
+  (Gantries and Structures): base, pole, banded pole, arm clamp, arms and lantern top.
