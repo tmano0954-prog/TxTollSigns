@@ -3,8 +3,8 @@ package com.txtollsigns;
 /** Generated: the structure models and their selection boxes (facing front, 0 to 1). */
 public final class Structures {
 
-    public static final String[] IDS = { "column", "truss_leg", "truss_footing", "gantry", "mast", "mast_base", "mast_base_ribbed", "pedestal", "mast_curve", "mast_arm", "mast_splice", "sign_back", "ntta_pylon", "ntta_tube", "ntta_tube_flange", "ntta_logo", "louver", "toll_cameras", "toll_antenna", "flasher", "solar_panel", "electric_box", "controller", "pier", "pier_top", "conc_pole", "conc_pole_base", "truss_bolted", "truss_tan", "post_galv", "mesh_screen", "star_pylon", "fence_truss", "toll_lane", "wall_panel", "wall_texas", "parapet", "bridge_column", "star_cap", "cap_beam", "girder", "girder_green", "deck", "signal_pole", "signal_pole_base", "signal_arm", "signal_arm_joint", "signal_arm_rise", "thin_pole_base", "thin_pole", "ped_signal", "ped_button", "deco_pole_base", "deco_pole", "deco_pole_band", "deco_arm_joint", "deco_arm", "deco_arm_rise", "deco_lantern" };
-    public static final boolean[] ALTERNATES = { false, true, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false };
+    public static final String[] IDS = { "column", "truss_leg", "truss_footing", "gantry", "mast", "mast_base", "mast_base_ribbed", "pedestal", "mast_curve", "mast_arm", "mast_splice", "sign_back", "ntta_pylon", "ntta_tube", "ntta_tube_flange", "ntta_logo", "louver", "toll_cameras", "toll_antenna", "flasher", "solar_panel", "electric_box", "controller", "pier", "pier_top", "conc_pole", "conc_pole_base", "truss_bolted", "truss_tan", "post_galv", "mesh_screen", "star_pylon", "fence_truss", "toll_lane", "wall_panel", "wall_texas", "parapet", "bridge_column", "star_cap", "cap_beam", "girder", "girder_green", "deck", "signal_pole", "signal_pole_base", "signal_arm", "signal_arm_joint", "signal_arm_rise", "thin_pole_base", "thin_pole", "ped_signal", "ped_button", "deco_pole_base", "deco_pole", "deco_pole_band", "deco_arm_joint", "deco_arm", "deco_arm_rise", "deco_lantern", "curved_arm", "deco_curved_arm", "pole_light", "tomball_gantry", "tomball_pylon", "tomball_cabin", "tomball_arch", "tomball_canopy" };
+    public static final boolean[] ALTERNATES = { false, true, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false };
     public static final float[][] BOUNDS = {
         { 0.4100F, 0.0000F, 0.4100F, 0.5900F, 1.0000F, 0.5900F },
         { 0.0000F, 0.0000F, 0.4100F, 1.0000F, 1.0000F, 0.5900F },
@@ -64,5 +64,13 @@ public final class Structures {
         { 0.2900F, 0.0000F, 0.2900F, 1.0000F, 1.0000F, 0.7100F },
         { 0.0000F, 0.4000F, 0.4000F, 1.0000F, 0.6000F, 0.6000F },
         { 0.0000F, 0.4095F, 0.3850F, 1.0000F, 1.0000F, 0.6150F },
-        { 0.0300F, 0.0000F, 0.3100F, 0.9700F, 0.9500F, 0.6900F } };
+        { 0.0300F, 0.0000F, 0.3100F, 0.9700F, 0.9500F, 0.6900F },
+        { 0.0000F, 0.3400F, 0.2850F, 1.0000F, 1.0000F, 0.7150F },
+        { 0.0000F, 0.3400F, 0.2850F, 1.0000F, 1.0000F, 0.7150F },
+        { 0.3700F, 0.0000F, 0.3600F, 1.0000F, 1.0000F, 0.6400F },
+        { 0.0000F, 0.0000F, 0.0000F, 1.0000F, 1.0000F, 1.0000F },
+        { 0.0000F, 0.0000F, 0.0250F, 1.0000F, 1.0000F, 0.9750F },
+        { 0.0000F, 0.0000F, 0.0200F, 1.0000F, 1.0000F, 1.0000F },
+        { 0.0000F, 0.0867F, 0.3700F, 1.0000F, 1.0000F, 0.6300F },
+        { 0.0000F, 0.5200F, 0.0000F, 1.0000F, 0.8000F, 1.0000F } };
 }

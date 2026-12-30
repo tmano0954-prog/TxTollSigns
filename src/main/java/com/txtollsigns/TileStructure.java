@@ -58,7 +58,7 @@ public class TileStructure extends TileEntity implements Wired {
     public AxisAlignedBB getRenderBoundingBox() {
         return Wire.reach(
             AxisAlignedBB
-                .getBoundingBox(xCoord - 3, yCoord - 1, zCoord - 3, xCoord + 4, yCoord + 10, zCoord + 4),
+                .getBoundingBox(xCoord - 8, yCoord - 1, zCoord - 8, xCoord + 9, yCoord + 10, zCoord + 9),
             link);
     }
 

@@ -39,6 +39,12 @@ public class BlockSignal extends BlockContainer {
             ((TileSignal) te).setup.read(
                 stack.getTagCompound()
                     .getCompoundTag("signal"));
+        }
+        // Placed against the underside of an arm: hang it from that arm.
+        if (te instanceof TileSignal && BlockCurvedArm.isArm(world.getBlock(x, y + 1, z))) {
+            ((TileSignal) te).setup.mount = 1;
+        }
+        if (te != null) {
             te.markDirty();
             world.markBlockForUpdate(x, y, z);
         }

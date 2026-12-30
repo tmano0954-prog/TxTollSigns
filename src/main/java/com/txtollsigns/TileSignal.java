@@ -26,6 +26,14 @@ public class TileSignal extends TileEntity implements Wired {
 
     public final SignalSetup setup = new SignalSetup();
 
+    /** Where the head is, for clicking on it: it often hangs outside its own block. */
+    public AxisAlignedBB clickBox() {
+        double w = setup.across() * 0.19D + 0.08D, h = setup.tall() * 0.19D + 0.08D;
+        double cy = setup.mount == 0 ? h + 0.12D : setup.mount == 1 ? 1.5D : 0.5D;
+        double cz = setup.mount == 1 ? 0.23D : setup.mount == 2 ? -0.6D : 0D;
+        return Editable.box(this, w, cy - h, cy + h, cz);
+    }
+
     @Override
     public void writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);

@@ -12,8 +12,18 @@ public class GuiSignal extends GuiScreen {
 
     private final SignalSetup setup;
     private int selected, color;
+    /** The placed light being edited, or null for the one in hand. */
+    private final TileSignal tile;
+
+    public GuiSignal(TileSignal tile) {
+        this.tile = tile;
+        setup = new SignalSetup();
+        setup.read(tile.setup.write());
+        color = setup.bulbs[0] / 8;
+    }
 
     public GuiSignal(ItemStack held) {
+        tile = null;
         setup = SignalSetup.of(held);
         color = setup.bulbs[0] / 8;
     }
@@ -135,7 +145,7 @@ public class GuiSignal extends GuiScreen {
     /** Closing by any route keeps the choices on the held item. */
     @Override
     public void onGuiClosed() {
-        TxTollSigns.network.sendToServer(new MessageSetSignal(setup.write()));
+        TxTollSigns.network.sendToServer(new MessageSetSignal(tile, setup.write()));
     }
 
     @Override

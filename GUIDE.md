@@ -79,3 +79,11 @@ Lettering for Series C, D, E, E(M) and F is drawn from Roadgeek 2014 (MIT, see t
 
 - New: Fort Bend Parkway (FBP) shield, wide TAG ONLY plates (Arrows and Plates tab), and brown fluted pole blocks
   (Gantries and Structures): base, pole, banded pole, arm clamp, arms and lantern top.
+
+## Traffic signals, street names and the Tomball gantry
+- Traffic Signals tab: lights, poles, one-piece curved mast arms, control box and wire connector.
+- Crouch + hit or crouch + right-click a light (placed or in hand) to open its editor. Wire it to a control box.
+- Curved Mast Arm: place it beside a pole; the straight arm is laid for you. Place lights and street signs against
+  the underside of the arm.
+- Street Name Signs tab: crouch + hit to type the name, abbreviation and block numbers.
+- Tomball Tollway tab: the complete gantry, or its pylon, house, arch and canopy pieces.

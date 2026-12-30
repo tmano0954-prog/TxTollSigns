@@ -5,12 +5,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.client.event.MouseEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
+import org.lwjgl.input.Keyboard;
+
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.InputEvent;
 
 /** Client side: shift + right-click opens the editors instead of using the held item. */
 public class SignClickHandler {
@@ -27,65 +31,76 @@ public class SignClickHandler {
     }
 
     /**
-     * A guide sign is far bigger than its one block and often out of normal reach, so look along the player's view
-     * for a sign face instead of waiting for a block click.
+     * Crouch + hit (or crouch + right-click) opens the editor of whatever is aimed at, or else of the sign or light
+     * in hand. Many of these are far bigger than their block or out of normal reach, so look along the view.
      */
     @SubscribeEvent
     public void onMouse(MouseEvent event) {
+        if (!event.buttonstate) return;
         Minecraft mc = Minecraft.getMinecraft();
-        EntityPlayer holder = mc.thePlayer;
-        // The connector clicks on the blocks themselves.
-        if (holder != null && holder.getHeldItem() != null && holder.getHeldItem()
-            .getItem() instanceof ItemConnector) return;
-        // Crouch + hit on a control box opens it.
-        if (event.buttonstate && event.button - 100 == mc.gameSettings.keyBindAttack.getKeyCode()
-            && holder != null && mc.currentScreen == null && holder.isSneaking()) {
-            MovingObjectPosition aim = mc.objectMouseOver;
-            if (aim != null && aim.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK
-                && mc.theWorld.getTileEntity(aim.blockX, aim.blockY, aim.blockZ) instanceof TileController) {
-                holder.openGui(TxTollSigns.instance, 0, mc.theWorld, aim.blockX, aim.blockY, aim.blockZ);
-                event.setCanceled(true);
-                return;
-            }
-        }
-        // Crouch + hit with a traffic light in hand opens its editor, wherever the player is looking.
-        if (event.buttonstate && event.button - 100 == mc.gameSettings.keyBindAttack.getKeyCode()
-            && mc.thePlayer != null && mc.currentScreen == null && mc.thePlayer.isSneaking()) {
-            ItemStack held = mc.thePlayer.getHeldItem();
-            if (held != null && Block.getBlockFromItem(held.getItem()) instanceof BlockSignal) {
-                mc.thePlayer.openGui(TxTollSigns.instance, 1, mc.theWorld, 0, 0, 0);
-                event.setCanceled(true);
-                return;
-            }
-        }
-        if (!event.buttonstate || event.button - 100 != mc.gameSettings.keyBindUseItem.getKeyCode()) return;
+        int code = event.button - 100;
+        boolean attack = code == mc.gameSettings.keyBindAttack.getKeyCode();
+        if (!attack && code != mc.gameSettings.keyBindUseItem.getKeyCode()) return;
+        if (open(mc, attack)) event.setCanceled(true);
+    }
+
+    /** The same for attack or use bound to a keyboard key. */
+    @SubscribeEvent
+    public void onKey(InputEvent.KeyInputEvent event) {
+        if (!Keyboard.getEventKeyState() || Keyboard.isRepeatEvent()) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        int code = Keyboard.getEventKey();
+        boolean attack = code == mc.gameSettings.keyBindAttack.getKeyCode();
+        if (attack || code == mc.gameSettings.keyBindUseItem.getKeyCode()) open(mc, attack);
+    }
+
+    private boolean open(Minecraft mc, boolean attack) {
         EntityPlayer player = mc.thePlayer;
-        if (player == null || mc.currentScreen != null || !player.isSneaking()) return;
+        if (player == null || mc.currentScreen != null || !player.isSneaking()) return false;
+        ItemStack held = player.getHeldItem();
+        // The connector clicks on the blocks themselves.
+        if (held != null && held.getItem() instanceof ItemConnector) return false;
 
         TileEntity hit = null;
         MovingObjectPosition over = mc.objectMouseOver;
-        Vec3 eye = player.getPosition(1F);
+        Vec3 eye = player.getPosition(1F), look = player.getLook(1F);
         double best = REACH;
         if (over != null && over.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
             TileEntity te = mc.theWorld.getTileEntity(over.blockX, over.blockY, over.blockZ);
-            if (te instanceof TileGuide || te instanceof TileController) hit = te;
+            // Single signs have their own right-click editor.
+            if (te instanceof TileSign) return false;
+            if (te instanceof TileGuide || te instanceof TileController
+                || te instanceof TileSignal
+                || te instanceof TileStreet) hit = te;
             // Something solid in front of a sign keeps its own click.
             else best = eye.distanceTo(over.hitVec);
         }
         if (hit == null) {
-            Vec3 look = player.getLook(1F);
+            Vec3 end = eye.addVector(look.xCoord * REACH, look.yCoord * REACH, look.zCoord * REACH);
             for (Object o : mc.theWorld.loadedTileEntityList) {
-                if (!(o instanceof TileGuide)) continue;
-                double d = distance((TileGuide) o, eye, look);
+                double d = -1;
+                if (o instanceof TileGuide) d = distance((TileGuide) o, eye, look);
+                else if (o instanceof TileSignal || o instanceof TileStreet) {
+                    AxisAlignedBB box = o instanceof TileSignal ? ((TileSignal) o).clickBox()
+                        : ((TileStreet) o).clickBox();
+                    MovingObjectPosition ray = box.calculateIntercept(eye, end);
+                    if (ray != null) d = eye.distanceTo(ray.hitVec);
+                }
                 if (d >= 0 && d < best) {
                     best = d;
                     hit = (TileEntity) o;
                 }
             }
         }
-        if (hit == null) return;
-        player.openGui(TxTollSigns.instance, 0, mc.theWorld, hit.xCoord, hit.yCoord, hit.zCoord);
-        event.setCanceled(true);
+        if (hit != null) {
+            player.openGui(TxTollSigns.instance, 0, mc.theWorld, hit.xCoord, hit.yCoord, hit.zCoord);
+            return true;
+        }
+        Block block = held == null ? null : Block.getBlockFromItem(held.getItem());
+        if (block instanceof BlockSignal) player.openGui(TxTollSigns.instance, 1, mc.theWorld, 0, 0, 0);
+        else if (block instanceof BlockStreet) player.openGui(TxTollSigns.instance, 2, mc.theWorld, 0, 0, 0);
+        else return false;
+        return true;
     }
 
     /** How far along the view the sign's face is, or -1 if the view misses it. */

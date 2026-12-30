@@ -172,6 +172,7 @@ public final class Styles {
         add("fortbend", "fbp", 0.8750F, 1.0000F);
         add("arrows", "tag_only_wide", 1.6000F, 0.5594F);
         add("arrows", "tag_only_nocash", 2.0000F, 1.1992F);
+        add("arrows", "tag_only_tall", 0.5500F, 1.0240F);
     }
 
     public static List<Style> group(String group) {
