@@ -8,7 +8,7 @@ import com.txdotapi.Fonts;
 /** Generated list of sign styles. Only append to a group: item damage is the position in it. */
 public final class Styles {
 
-    public static final String[] GROUPS = { "interstate", "txtoll", "ntta", "hctra", "fortbend", "markers", "arrows" };
+    public static final String[] GROUPS = { "interstate", "txtoll", "ntta", "hctra", "fortbend", "markers", "arrows", "texpress" };
     public static final String[] FONTS = Fonts.FONTS;
     public static final String[] FONT_NAMES = Fonts.FONT_NAMES;
     public static final int[][] GLYPH_WIDTHS = Fonts.GLYPH_WIDTHS;
@@ -156,6 +156,9 @@ public final class Styles {
         add("arrows", "tag_only_wide", 1.6000F, 0.5594F);
         add("arrows", "tag_only_nocash", 2.0000F, 1.1992F);
         add("arrows", "tag_only_tall", 0.5500F, 1.0240F);
+        add("texpress", "texpress_interstate", 1.0000F, 0.8970F, "", 0xFFFFFF, 0.1400F, 0.2100F, 0.8600F, 0.6100F);
+        add("texpress", "texpress_183", 0.9332F, 1.0000F, "", 0xFFFFFF, 0.0647F, 0.2699F, 0.9314F, 0.6900F);
+        add("texpress", "texpress_183_star", 1.0000F, 1.0000F, "", 0xFFFFFF, 0.0817F, 0.2453F, 0.9144F, 0.6622F);
     }
 
     public static List<Style> group(String group) {
