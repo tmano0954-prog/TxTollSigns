@@ -95,6 +95,9 @@ public class TxTollSigns {
         connector = new ItemConnector();
         connector.setCreativeTab(signalTab);
         GameRegistry.registerItem(connector, "wire_connector");
+        Item wireless = new ItemWireless();
+        wireless.setCreativeTab(signalTab);
+        GameRegistry.registerItem(wireless, "wireless_connector");
 
         CreativeTabs streetTab = null;
         for (int i = 0; i < StreetSetup.DESIGNS.length; i++) {

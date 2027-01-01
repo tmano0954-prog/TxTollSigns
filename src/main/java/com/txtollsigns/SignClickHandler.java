@@ -59,7 +59,8 @@ public class SignClickHandler {
         if (player == null || mc.currentScreen != null || !player.isSneaking()) return false;
         ItemStack held = player.getHeldItem();
         // The connector clicks on the blocks themselves.
-        if (held != null && held.getItem() instanceof ItemConnector) return false;
+        if (held != null && (held.getItem() instanceof ItemConnector || held.getItem() instanceof ItemWireless))
+            return false;
 
         TileEntity hit = null;
         MovingObjectPosition over = mc.objectMouseOver;

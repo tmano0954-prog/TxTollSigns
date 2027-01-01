@@ -10,13 +10,16 @@ public class TrackSpec {
     public static final String[] GAUGE_NAMES = { "Standard", "Narrow (3 ft)", "Wide", "Miniature" };
     public static final double[] GAUGES = { 1.435, 0.914, 1.676, 0.632 };
     public static final String[] TIES = { "Wood ties", "Concrete ties", "Steel ties" };
-    public static final String[] BEDS = { "gravel", "stone", "cobblestone", "sand", "dirt", "stonebrick",
-        "hardened_clay", "planks", "snow", "netherrack", "ground below", "none" };
     public static final String[] CROSSINGS = { "No road crossing", "Rubber crossing", "Concrete crossing",
         "Plank crossing" };
 
-    public int type, gauge, tie, bed, crossing, bedWidth = 3, length = 16, radius = 24, angle = 45;
+    public int type, gauge, tie, crossing, bedWidth = 3, length = 16, radius = 24, angle = 45;
     public boolean snap = true, diverge;
+    /** Sunk into the ground so the rail tops are level with the road, with no hump. */
+    public boolean flush = true;
+    /** The bed: a block's registry name with its metadata, or "ground" (what it was laid on), or "none". */
+    public String bed = "minecraft:gravel";
+    public int bedMeta;
     /** Where it starts, and the block that draws it. */
     public double x, y, z, heading;
     public int[] master = new int[3];
@@ -53,12 +56,44 @@ public class TrackSpec {
         }
     }
 
+    /** How far the rails and bed are raised within their block. */
+    public double lift() {
+        return flush ? 0.649D : 0D;
+    }
+
+    /** The height of the rail tops, which is where a train rides. */
+    public double railTop() {
+        return y + 0.33D + lift();
+    }
+
+    /** Half the width of ground the piece takes over: the road surface of a crossing, else the bed. */
+    public double halfWidth() {
+        double gauge = GAUGES[this.gauge];
+        return crossing > 0 ? gauge / 2D + 0.62D : bedWidth * gauge / 1.435D / 2D;
+    }
+
+    /** Whether a spot on the ground is within the strip the piece takes over. */
+    public boolean covers(TrackPath[] paths, double px, double pz) {
+        for (TrackPath path : paths) {
+            double[] near = path.nearest(px, pz);
+            if (near[1] > halfWidth()) continue;
+            double[] p = path.at(near[0]);
+            // Square ends: nothing past the first or last tie.
+            double along = (px - p[0]) * Math.sin(p[2]) + (pz - p[1]) * Math.cos(p[2]);
+            if (near[0] <= 0.001D && along < -0.01D || near[0] >= path.length - 0.001D && along > 0.01D) continue;
+            return true;
+        }
+        return false;
+    }
+
     public NBTTagCompound write() {
         NBTTagCompound t = new NBTTagCompound();
         t.setInteger("type", type);
         t.setInteger("gauge", gauge);
         t.setInteger("tie", tie);
-        t.setInteger("bed", bed);
+        t.setString("bedName", bed);
+        t.setInteger("bedMeta", bedMeta);
+        t.setBoolean("flush", flush);
         t.setInteger("crossing", crossing);
         t.setInteger("bedWidth", bedWidth);
         t.setInteger("length", length);
@@ -83,7 +118,9 @@ public class TrackSpec {
         s.type = clamp(t.getInteger("type"), 0, TYPES.length - 1);
         s.gauge = clamp(t.getInteger("gauge"), 0, GAUGES.length - 1);
         s.tie = clamp(t.getInteger("tie"), 0, TIES.length - 1);
-        s.bed = clamp(t.getInteger("bed"), 0, BEDS.length - 1);
+        if (t.hasKey("bedName")) s.bed = t.getString("bedName");
+        s.bedMeta = clamp(t.getInteger("bedMeta"), 0, 15);
+        s.flush = t.getBoolean("flush");
         s.crossing = clamp(t.getInteger("crossing"), 0, CROSSINGS.length - 1);
         s.bedWidth = clamp(t.getInteger("bedWidth"), 2, 6);
         s.length = clamp(t.getInteger("length"), 2, 64);

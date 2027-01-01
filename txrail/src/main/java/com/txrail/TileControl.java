@@ -8,8 +8,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityMinecart;
 import net.minecraft.nbt.NBTTagCompound;
 
+import com.txdotapi.TrainDetector;
+
 /** The signal bungalow: watches for trains and tells the linked masts what to do. */
-public class TileControl extends TileBase {
+public class TileControl extends TileBase implements TrainDetector {
 
     public static final String[] MODES = { "Automatic", "Redstone only", "Forced on", "Off" };
     private static final int[] RANGES = { 16, 32, 48, 64, 96, 128 };
@@ -17,11 +19,17 @@ public class TileControl extends TileBase {
 
     public int mode, range = 48, delay = 4;
     public boolean parked, output;
-    private final String[] texts = { "RIVER BEND BOULEVARD", "252.64", "848267L", "1-800-848-8715" };
+    private final String[] texts = { "RIVER BEND BOULEVARD", "252.64", "848267L", "1-800-848-8715", "U.P.R.R.",
+        "TRAFFIC INTERCONNECT" };
 
     public boolean active;
     private long lastSeen = -100000;
     private Map<Integer, double[]> spots = new HashMap<Integer, double[]>();
+
+    @Override
+    public boolean trainApproaching() {
+        return active;
+    }
 
     @Override
     public void updateEntity() {
@@ -83,7 +91,7 @@ public class TileControl extends TileBase {
         parked = t.getBoolean("parked");
         output = t.getBoolean("output");
         for (int i = 0; i < texts.length; i++) {
-            texts[i] = clip(t.getString("text" + i));
+            if (t.hasKey("text" + i)) texts[i] = clip(t.getString("text" + i));
         }
     }
 
@@ -99,7 +107,7 @@ public class TileControl extends TileBase {
 
     @Override
     public String[] textLabels() {
-        return new String[] { "Road", "Milepost", "DOT number", "Hotline" };
+        return new String[] { "Road name", "Milepost", "DOT number", "Hotline", "Railroad", "Blue label" };
     }
 
     @Override

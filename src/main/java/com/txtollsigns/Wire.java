@@ -24,7 +24,8 @@ public final class Wire {
 
     public static int[] read(NBTTagCompound tag) {
         int[] l = tag.getIntArray("wire");
-        return l.length == 3 ? l : null;
+        // A fourth number marks a wireless link, which has no cable to draw.
+        return l.length == 3 || l.length == 4 ? l : null;
     }
 
     public static TileEntity target(World world, int[] link) {
@@ -41,7 +42,7 @@ public final class Wire {
 
     /** Grows a render box to take in the far end of a wire, so it is not culled with its block. */
     public static AxisAlignedBB reach(AxisAlignedBB box, int[] link) {
-        if (link == null) return box;
+        if (link == null || link.length == 4) return box;
         return box.func_111270_a(
             AxisAlignedBB.getBoundingBox(link[0], link[1], link[2], link[0] + 1, link[1] + 1, link[2] + 1));
     }
@@ -52,7 +53,7 @@ public final class Wire {
     /** A sagging cable with a connector at each end. x, y, z are the renderer's position of the wired block. */
     @SideOnly(Side.CLIENT)
     public static void draw(TileEntity te, int[] link, double x, double y, double z) {
-        if (target(te.getWorldObj(), link) == null) return;
+        if (target(te.getWorldObj(), link) == null || link.length == 4) return;
         if (plug == null) plug = AdvancedModelLoader
             .loadModel(new ResourceLocation(TxTollSigns.ID, "models/s_connector.obj"));
         double x0 = x + 0.5D, y0 = y + 0.4D, z0 = z + 0.5D;

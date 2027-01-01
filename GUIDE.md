@@ -91,3 +91,7 @@ Lettering for Series C, D, E, E(M) and F is drawn from Roadgeek 2014 (MIT, see t
 ## TxDOT API (required)
 The `txdotapi` folder builds a second jar, TxDOT API: the fonts, lettering and shared code. Put both jars in `mods`.
 Unofficial; not affiliated with the Texas Department of Transportation.
+
+## Railroad interconnect
+The TxDOT Wireless Connector links a traffic or railroad control box to lights and LED signs without wires.
+Linked to the TxDOT Railroad Crossings mod, signals and LED signs react to trains. See txrail/README.md.

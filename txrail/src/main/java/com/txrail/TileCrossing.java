@@ -20,6 +20,11 @@ public abstract class TileCrossing extends TileBase {
         return active || down(time) > 0F;
     }
 
+    /** Whether this piece of equipment rings while the crossing is on. */
+    protected boolean hasBell() {
+        return false;
+    }
+
     public float down(float time) {
         float t = time - changedAt;
         if (!active) return Math.max(0F, from - Math.max(0F, t) / GATE_TIME);
@@ -31,6 +36,14 @@ public abstract class TileCrossing extends TileBase {
     public void updateEntity() {
         long now = worldObj.getTotalWorldTime();
         if (worldObj.isRemote) {
+            if (hasBell() && now % 5 == 0 && flashing(now)) worldObj.playSound(
+                xCoord + 0.5D,
+                yCoord + 3D,
+                zCoord + 0.5D,
+                TxRail.ID + ":crossing_bell",
+                1.6F,
+                1F,
+                false);
             return;
         }
         if (now % 5 != 0) return;

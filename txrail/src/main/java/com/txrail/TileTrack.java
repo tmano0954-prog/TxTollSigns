@@ -22,14 +22,36 @@ import trackapi.lib.PathingData;
 @Optional.Interface(iface = "trackapi.lib.ITrackV2", modid = "trackapi")
 public class TileTrack extends TileEntity implements ITrackV2 {
 
-    /** Height of the top of the rail above the bottom of the block. */
-    public static final double RAIL_TOP = 0.36D;
-
     /** Every piece that runs through this block. */
     public final List<TrackSpec> pieces = new ArrayList<TrackSpec>();
     /** The drawing kept by the renderer. */
     public int displayList = -1;
     public boolean redraw = true;
+    /** The block a sunk piece replaced here, put back when the track is lifted. */
+    public String under = "";
+    public int underMeta;
+
+    public boolean flush() {
+        for (TrackSpec piece : pieces) {
+            if (piece.flush) return true;
+        }
+        return false;
+    }
+
+    public boolean crossing() {
+        for (TrackSpec piece : pieces) {
+            if (piece.crossing > 0) return true;
+        }
+        return false;
+    }
+
+    /** Whether this block draws a whole piece, and so must be kept in view from far off. */
+    private boolean master() {
+        for (TrackSpec s : pieces) {
+            if (s.master[0] == xCoord && s.master[1] == yCoord && s.master[2] == zCoord) return true;
+        }
+        return false;
+    }
 
     @Override
     @Optional.Method(modid = "trackapi")
@@ -54,7 +76,8 @@ public class TileTrack extends TileEntity implements ITrackV2 {
         Vec3 pos = data.getPos();
         double[] next = TrackPath.move(all.toArray(new TrackPath[0]), favored, pos.xCoord, pos.zCoord, motion.xCoord,
             motion.zCoord);
-        data.setPos(Vec3.createVectorHelper(next[0], pieces.get(0).y + RAIL_TOP, next[1]));
+        data.setPos(Vec3.createVectorHelper(next[0], pieces.get(0)
+            .railTop(), next[1]));
     }
 
     public void sync() {
@@ -70,12 +93,16 @@ public class TileTrack extends TileEntity implements ITrackV2 {
             list.appendTag(piece.write());
         }
         tag.setTag("pieces", list);
+        tag.setString("under", under);
+        tag.setInteger("underMeta", underMeta);
     }
 
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
         pieces.clear();
+        under = tag.getString("under");
+        underMeta = tag.getInteger("underMeta");
         NBTTagList list = tag.getTagList("pieces", 10);
         for (int i = 0; i < list.tagCount(); i++) {
             pieces.add(TrackSpec.read(list.getCompoundTagAt(i)));
@@ -120,6 +147,7 @@ public class TileTrack extends TileEntity implements ITrackV2 {
     @Override
     @SideOnly(Side.CLIENT)
     public AxisAlignedBB getRenderBoundingBox() {
+        if (!master()) return AxisAlignedBB.getBoundingBox(xCoord, yCoord, zCoord, xCoord + 1, yCoord + 2, zCoord + 1);
         return AxisAlignedBB
             .getBoundingBox(xCoord - 100, yCoord - 1, zCoord - 100, xCoord + 101, yCoord + 2, zCoord + 101);
     }

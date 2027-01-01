@@ -61,7 +61,7 @@ public class TxRail implements IGuiHandler {
         GameRegistry.registerItem(trackItem, "track");
         GameRegistry.registerTileEntity(TileTrack.class, ID + ":track");
         Class<?>[] tiles = { TilePole.class, TileBuck.class, TileLights.class, TileGate.class, TileBell.class,
-            TileArm.class, TileControl.class, TileMarker.class };
+            TileAssembly.class, TileControl.class, TileMarker.class };
         for (Class<?> c : tiles) {
             GameRegistry.registerTileEntity(c.asSubclass(TileEntity.class), ID + ":" + c.getSimpleName());
         }

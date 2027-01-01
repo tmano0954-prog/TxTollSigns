@@ -4,6 +4,8 @@ import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.MathHelper;
@@ -17,9 +19,10 @@ import cpw.mods.fml.relauncher.SideOnly;
 public class BlockPart extends BlockContainer {
 
     public static final String[] KINDS = { "mast", "pole", "crossbuck", "crossbuck_black", "lights", "gate", "bell",
-        "cantilever_signal", "cantilever_crossbuck", "control", "sign" };
+        "cantilever_signal", "cantilever_crossbuck", "control", "sign", "cantilever", "flasher_post", "gate_post" };
     public static final int MAST = 0, POLE = 1, CROSSBUCK = 2, CROSSBUCK_BLACK = 3, LIGHTS = 4, GATE = 5, BELL = 6,
-        ARM = 7, ARM_BUCK = 8, CONTROL = 9, SIGN = 10;
+        ARM_SIGNAL = 7, ARM_BUCK = 8, CONTROL = 9, SIGN = 10, ARM = 11, FLASHER = 12,
+        GATE_POST = 13;
 
     public final int kind;
 
@@ -47,12 +50,13 @@ public class BlockPart extends BlockContainer {
             case BELL:
                 return new TileBell();
             case ARM:
-                return new TileArm();
+            case ARM_SIGNAL:
             case ARM_BUCK:
-                TileArm arm = new TileArm();
-                arm.crossbuck = true;
-                arm.pairs = 0;
-                return arm;
+            case FLASHER:
+            case GATE_POST:
+                TileAssembly assembly = new TileAssembly();
+                assembly.kind = kind;
+                return assembly;
             case CONTROL:
                 return new TileControl();
             case SIGN:
@@ -93,6 +97,22 @@ public class BlockPart extends BlockContainer {
         }
         if (nearest != null)
             ((TileCrossing) placed).link = new int[] { nearest.xCoord, nearest.yCoord, nearest.zCoord };
+    }
+
+    /** Right-click opens the menu, unless something is in hand that is meant for placing or wiring. */
+    @Override
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hx,
+        float hy, float hz) {
+        ItemStack held = player.getHeldItem();
+        if (held != null && (held.getItem() instanceof ItemBlock || held.getItem() instanceof ItemLink
+            || held.getItem() instanceof ItemTrack
+            || held.getItem()
+                .getClass()
+                .getName()
+                .endsWith("ItemWireless")))
+            return false;
+        if (world.isRemote) player.openGui(TxRail.instance, 0, world, x, y, z);
+        return true;
     }
 
     @Override

@@ -79,8 +79,7 @@ public class RenderSignal extends TileEntitySpecialRenderer {
         int[] state = { Timing.RED, Timing.RED };
         if (control != null) {
             control.count();
-            state = control.timing
-                .state(s.phase, control.arrows[0], control.arrows[1], (now + partial) / 20D);
+            state = control.state(s.phase, (now + partial) / 20D);
         }
 
         for (int i = 0; i < s.count(); i++) {

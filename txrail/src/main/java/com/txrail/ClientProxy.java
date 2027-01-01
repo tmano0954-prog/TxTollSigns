@@ -1,6 +1,9 @@
 package com.txrail;
 
+import net.minecraft.block.Block;
 import net.minecraft.client.renderer.GLAllocation;
+import net.minecraft.item.Item;
+import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -17,11 +20,17 @@ public class ClientProxy extends CommonProxy {
     public void registerRenderers() {
         RenderDevice parts = new RenderDevice();
         Class<?>[] tiles = { TilePole.class, TileBuck.class, TileLights.class, TileGate.class, TileBell.class,
-            TileArm.class, TileControl.class, TileMarker.class };
+            TileAssembly.class, TileControl.class, TileMarker.class };
         for (Class<?> c : tiles) {
             ClientRegistry.bindTileEntitySpecialRenderer(c.asSubclass(TileEntity.class), parts);
         }
+        for (int i = 0; i < BlockPart.KINDS.length; i++) {
+            Block block = Block.getBlockFromName(TxRail.ID + ":" + BlockPart.KINDS[i]);
+            MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(block), parts);
+        }
+        MinecraftForgeClient.registerItemRenderer(TxRail.trackItem, new RenderTrackItem());
         ClientRegistry.bindTileEntitySpecialRenderer(TileTrack.class, new RenderTrack());
+        MinecraftForge.EVENT_BUS.register(new TrackGhost());
         MinecraftForge.EVENT_BUS.register(this);
     }
 
@@ -46,7 +55,7 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public Object gui(int id, EntityPlayer player, World world, int x, int y, int z) {
-        if (id == 1) return new GuiConfig(new TrackMenu(ItemTrack.spec(player.getHeldItem())));
+        if (id == 1) return new GuiTrack(ItemTrack.spec(player.getHeldItem()));
         TileEntity te = world.getTileEntity(x, y, z);
         return te instanceof TileBase ? new GuiConfig((TileBase) te) : null;
     }

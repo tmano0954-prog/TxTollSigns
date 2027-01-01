@@ -9,6 +9,8 @@ import net.minecraftforge.client.model.IModelCustom;
 
 import org.lwjgl.opengl.GL11;
 
+import com.txdotapi.TrainDetector;
+
 /** A black case with the pixel board on its front. Dark unless wired to a control box that calls for it. */
 public class RenderBlankout extends TileEntitySpecialRenderer {
 
@@ -28,13 +30,16 @@ public class RenderBlankout extends TileEntitySpecialRenderer {
 
         String picture = null;
         TileEntity wired = Wire.target(te.getWorldObj(), tile.getLink());
+        long now = te.getWorldObj()
+            .getTotalWorldTime();
+        boolean blink = (now / 10 & 1) == 0, swap = (now / 20 & 1) == 1;
         if (wired instanceof TileController) {
             TileController control = (TileController) wired;
             control.count();
-            long now = te.getWorldObj()
-                .getTotalWorldTime();
-            int[] state = control.timing.state(s.phase, control.arrows[0], control.arrows[1], (now + partial) / 20D);
-            picture = s.picture(control.timing, state[0], (now / 10 & 1) == 0, (now / 20 & 1) == 1);
+            int[] state = control.state(s.phase, (now + partial) / 20D);
+            picture = s.picture(control.timing, state[0], blink, swap, control.train);
+        } else if (wired instanceof TrainDetector) {
+            picture = s.picture(null, Timing.RED, blink, swap, ((TrainDetector) wired).trainApproaching());
         }
 
         Wire.draw(te, tile.getLink(), x, y, z);

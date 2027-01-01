@@ -39,7 +39,7 @@ public class GuiConfig extends GuiScreen {
         fields = new GuiTextField[texts.length];
         for (int i = 0; i < texts.length; i++) {
             fields[i] = new GuiTextField(fontRendererObj, width / 2 - 60, top() + i * 18, 190, 14);
-            fields[i].setMaxStringLength(24);
+            fields[i].setMaxStringLength(32);
             fields[i].setText(texts[i]);
         }
         buttonList.add(new GuiButton(100, width / 2 - 60, height - 22, 120, 18, "Done"));

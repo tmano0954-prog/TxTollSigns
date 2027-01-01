@@ -9,7 +9,7 @@ public class BlankoutSetup {
     public static final int LINES = 3, MAX_TEXT = 12;
     public static final String[] COLOR_NAMES = { "White", "Amber", "Red", "Green" };
     public static final int[] COLORS = { 0xFFFFFF, 0xFFB000, 0xFF2323, 0x28EB46 };
-    public static final String[] WHEN = { "On red", "On green", "On yellow + red", "Box on" };
+    public static final String[] WHEN = { "On red", "On green", "On yellow + red", "Box on", "On train" };
     public static final String[] MOUNTS = { "Post top", "Under arm", "Side of pole" };
     public static final int POST = 0, ARM = 1, SIDE = 2;
     public static final String[] SIZES = { "Small", "Medium", "Large" };
@@ -34,11 +34,19 @@ public class BlankoutSetup {
 
     /**
      * What the board shows: null when dark, else the name of the picture to draw ("none" for text only). through is
-     * the Timing state of this sign's phase; blink flashes, swap takes turns between two messages.
+     * the Timing state of this sign's phase; blink flashes, swap takes turns between two messages. A train at a
+     * linked crossing lights every sign with its stopping message. Without a control box, timing is null.
      */
-    public String picture(Timing timing, int through, boolean blink, boolean swap) {
-        if (timing.mode == Timing.OFF) return null;
+    public String picture(Timing timing, int through, boolean blink, boolean swap, boolean train) {
         String id = LedArt.IDS[symbol];
+        if (train) {
+            if (id.equals("lane")) return "lane_x";
+            if (id.equals("turn_yield")) return "turn_no";
+            if (id.equals("no_left_train")) return swap ? "train" : "no_left";
+            if (id.equals("no_right_train")) return swap ? "train" : "no_right";
+            return id;
+        }
+        if (timing == null || timing.mode == Timing.OFF || when == 4 && !followsLight()) return null;
         boolean flashRed = timing.mode == Timing.FLASH_RED, flashYellow = timing.mode == Timing.FLASH_YELLOW;
         if ((flashRed || flashYellow) && !blink) return null;
         if (id.equals("lane")) {

@@ -35,6 +35,26 @@ public abstract class TileBase extends TileEntity implements Menu {
     protected void readState(NBTTagCompound t) {}
 
     public void options(List<Option> list) {
+        angleOptions(list);
+        list.add(new Option() {
+
+            public String label() {
+                return "Size: " + Math.round(size * 100) + "%";
+            }
+
+            public void next() {
+                for (int i = 0; i < SIZES.length; i++) {
+                    if (SIZES[i] > size + 0.01F) {
+                        size = SIZES[i];
+                        return;
+                    }
+                }
+                size = SIZES[0];
+            }
+        });
+    }
+
+    protected void angleOptions(List<Option> list) {
         list.add(new Option() {
 
             public String label() {
@@ -55,22 +75,6 @@ public abstract class TileBase extends TileEntity implements Menu {
                 angle = (angle + 5) % 360;
             }
         });
-        list.add(new Option() {
-
-            public String label() {
-                return "Size: " + Math.round(size * 100) + "%";
-            }
-
-            public void next() {
-                for (int i = 0; i < SIZES.length; i++) {
-                    if (SIZES[i] > size + 0.01F) {
-                        size = SIZES[i];
-                        return;
-                    }
-                }
-                size = SIZES[0];
-            }
-        });
     }
 
     /** Labels of the text boxes in the menu, and their contents. */
@@ -83,7 +87,7 @@ public abstract class TileBase extends TileEntity implements Menu {
     }
 
     protected static String clip(String s) {
-        return s.length() > 24 ? s.substring(0, 24) : s;
+        return s.length() > 32 ? s.substring(0, 32) : s;
     }
 
     public String title() {

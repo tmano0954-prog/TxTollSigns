@@ -22,11 +22,8 @@ public class TileBell extends TileCrossing {
     }
 
     @Override
-    public void updateEntity() {
-        super.updateEntity();
-        long now = worldObj.getTotalWorldTime();
-        if (worldObj.isRemote && ringing && flashing(now) && now % 5 == 0)
-            worldObj.playSound(xCoord + 0.5D, yCoord + 0.7D, zCoord + 0.5D, TxRail.ID + ":crossing_bell", 1.6F, 1F, false);
+    protected boolean hasBell() {
+        return ringing;
     }
 
     @Override

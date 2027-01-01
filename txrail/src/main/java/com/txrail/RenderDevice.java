@@ -5,23 +5,81 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.World;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.client.IItemRenderer;
 
 import org.lwjgl.opengl.GL11;
 
 import com.txdotapi.Lettering;
 
 /** Draws the equipment from its OBJ models, with lettering and flat sign faces added; +z is the front. */
-public class RenderDevice extends TileEntitySpecialRenderer {
+public class RenderDevice extends TileEntitySpecialRenderer implements IItemRenderer {
+
+    /** For each kind, what the inventory picture centers on and how much it has to fit: { x, y, extent }. */
+    private static final float[][] FIT = { { 0F, 0.3F, 1F }, { 0F, 0.55F, 1.2F }, { 0F, 0.5F, 2F },
+        { 0F, 0.5F, 2F }, { 0F, 0.55F, 1.9F }, { -0.5F, 1.2F, 3.4F }, { 0F, 1.1F, 0.75F }, { -3.6F, 3.5F, 8.6F },
+        { -3.6F, 3.5F, 8.6F }, { 0F, 1.3F, 2.8F }, { 0F, 1.4F, 3.1F }, { -3.6F, 3.4F, 8.6F }, { 0F, 2.3F, 4.8F },
+        { -0.3F, 3.3F, 6.8F } };
+
+    private final TileBase[] models = new TileBase[BlockPart.KINDS.length];
+
+    private static int kind(ItemStack stack) {
+        Block block = Block.getBlockFromItem(stack.getItem());
+        return block instanceof BlockPart ? ((BlockPart) block).kind : 0;
+    }
+
+    @Override
+    public boolean handleRenderType(ItemStack item, ItemRenderType type) {
+        return true;
+    }
+
+    @Override
+    public boolean shouldUseRenderHelper(ItemRenderType type, ItemStack item, ItemRendererHelper helper) {
+        return type != ItemRenderType.INVENTORY;
+    }
+
+    @Override
+    public void renderItem(ItemRenderType type, ItemStack stack, Object... data) {
+        int kind = kind(stack);
+        if (models[kind] == null) {
+            models[kind] = (TileBase) ((BlockPart) Block.getBlockFromItem(stack.getItem())).createNewTileEntity(null, 0);
+            if (models[kind] instanceof TileGate) ((TileGate) models[kind]).width = 3;
+            if (models[kind] instanceof TileAssembly) ((TileAssembly) models[kind]).width = 4;
+        }
+        float[] fit = FIT[kind];
+        GL11.glPushMatrix();
+        if (type == ItemRenderType.INVENTORY) {
+            GL11.glTranslatef(8F, 8F, 0F);
+            GL11.glScalef(16F, -16F, 16F);
+            GL11.glRotatef(15F, 1F, 0F, 0F);
+            GL11.glRotatef(20F, 0F, 1F, 0F);
+        } else if (type != ItemRenderType.ENTITY) GL11.glTranslatef(0.5F, 0.5F, 0.5F);
+        float scale = 1F / fit[2];
+        GL11.glScalef(scale, scale, scale);
+        GL11.glTranslatef(-fit[0], -fit[1], 0F);
+        draw(models[kind], kind, 0F);
+        GL11.glPopMatrix();
+    }
+
 
     private static final int DARK = 0x17171A, WHITE = 0xF2F2F0, RED = 0xC8202A;
 
     @Override
     public void renderTileEntityAt(TileEntity te, double x, double y, double z, float partial) {
         TileBase tile = (TileBase) te;
+        Block block = tile.getBlockType();
+        if (!(block instanceof BlockPart)) return;
         GL11.glPushMatrix();
         GL11.glTranslated(x + 0.5D, y, z + 0.5D);
         GL11.glRotatef(tile.angle, 0F, 1F, 0F);
         GL11.glScalef(tile.size, tile.size, tile.size);
+        draw(tile, ((BlockPart) block).kind, partial);
+        GL11.glPopMatrix();
+    }
+
+    /** Draws one piece of equipment; a tile with no world is drawn at rest, for the inventory. */
+    private void draw(TileBase tile, int kind, float partial) {
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
@@ -30,76 +88,92 @@ public class RenderDevice extends TileEntitySpecialRenderer {
         Models.bind();
         if (tile instanceof TileControl) bungalow((TileControl) tile);
         else if (tile instanceof TileMarker) sign((TileMarker) tile);
-        else column(tile, partial);
+        else if (tile instanceof TileAssembly) assembly((TileAssembly) tile, partial);
+        else column(tile, kind, partial);
         GL11.glColor4f(1F, 1F, 1F, 1F);
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glEnable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_LIGHTING);
-        GL11.glPopMatrix();
     }
 
-    /** One block of a mast: its length of pole, and whatever is mounted there. */
-    private void column(TileBase tile, float partial) {
-        Block block = tile.getBlockType();
-        boolean base = block instanceof BlockPart && ((BlockPart) block).kind == BlockPart.MAST;
-        if (base) {
+    /** One block of a mast built from parts: its length of pole, and whatever is mounted there. */
+    private void column(TileBase tile, int kind, float partial) {
+        if (kind == BlockPart.MAST) {
             Models.draw("mast_base");
             Models.draw("pole", 0F, 0F, 0F);
             return;
         }
         Models.draw("pole");
         // Whatever is at the top of the stack gets a cap.
-        if (!(tile.getWorldObj()
-            .getTileEntity(tile.xCoord, tile.yCoord + 1, tile.zCoord) instanceof TileBase)
-            && !(tile instanceof TileBell)) Models.draw("cap", 0F, 1F, 0F);
-        if (tile instanceof TileBuck) crossbuck(0F, 0.5F, ((TileBuck) tile).black, ((TileBuck) tile).tracks);
+        World world = tile.getWorldObj();
+        if (!(tile instanceof TileBell)
+            && (world == null || !(world.getTileEntity(tile.xCoord, tile.yCoord + 1, tile.zCoord) instanceof TileBase)))
+            Models.draw("cap", 0F, 1F, 0F);
+        if (tile instanceof TileBuck) crossbuck(0F, 0.5F, 0.13F, ((TileBuck) tile).black, ((TileBuck) tile).tracks);
         else if (tile instanceof TileLights) {
             TileLights t = (TileLights) tile;
-            lamps(t, 0F, 0.5F, t.front, t.back, partial);
-        } else if (tile instanceof TileGate) gate((TileGate) tile, partial);
-        else if (tile instanceof TileBell) Models.draw("bell", 0F, 0.9F, 0F);
-        else if (tile instanceof TileArm) arm((TileArm) tile, partial);
+            lamps(t, 0F, 0.5F, 0.12F, t.front, t.back, partial);
+        } else if (tile instanceof TileGate) {
+            TileGate g = (TileGate) tile;
+            Models.draw("gate_box", 0F, 0.55F, 0F);
+            arm(g, 0.55F, g.width, g.right, partial);
+        } else if (tile instanceof TileBell) Models.draw("bell", 0F, 0.9F, 0F);
     }
 
-    /** The truss reaches toward -x, which is the road for a mast on the driver's right. */
-    private void arm(TileArm t, float partial) {
-        for (int i = 1; i <= t.arm; i++) {
-            Models.bind();
-            Models.draw("truss", -i, 0.05F, 0F);
-        }
-        for (int i = 0; i < t.pairs; i++) {
-            float at = -t.arm + 0.8F + i * (t.arm - 1.6F) / Math.max(1, t.pairs);
-            lamps(t, at, 0.5F, true, true, partial);
-        }
-        if (t.crossbuck) {
-            GL11.glPushMatrix();
-            GL11.glTranslatef(-t.arm / 2F, 0.5F, 0.26F);
-            crossbuck(0F, 0F, t.black, 1);
-            GL11.glPopMatrix();
-        }
+    private void assembly(TileAssembly t, float partial) {
+        int kind = t.kind;
+        if (kind == BlockPart.FLASHER || kind == BlockPart.GATE_POST) {
+            Models.draw(kind == BlockPart.FLASHER ? "flasher_post" : "gate_post");
+            lamps(t, 0F, 2.6F, 0.15F, t.front, t.back, partial);
+            crossbuck(0F, 3.65F, 0.13F, t.black, 1);
+            if (kind == BlockPart.GATE_POST) arm(t, 1.1F, t.width, t.right, partial);
+        } else if (kind == BlockPart.ARM_SIGNAL) {
+            Models.draw("cantilever_signal");
+            lamps(t, 0F, 2.55F, 0.27F, t.front, t.back, partial);
+            crossbuck(0F, 3.75F, 0.22F, t.black, 1);
+            if (!t.overhead) return;
+            for (float x : new float[] { -3.4F, -6.6F }) {
+                lamps(t, x, 5.23F, 0.44F, t.front, false, partial);
+                lamps(t, x, 5.23F, -0.44F, false, t.back, partial);
+            }
+        } else if (kind == BlockPart.ARM_BUCK) {
+            Models.draw("cantilever_crossbuck");
+            lamps(t, 0F, 2.55F, 0.27F, t.front, t.back, partial);
+            crossbuck(-4.6F, 5.82F, 0.43F, t.black, 1);
+            crossbuck(-4.6F, 5.82F, -0.49F, t.black, 1);
+        } else Models.draw("cantilever");
+    }
+
+    private static long time(TileEntity t) {
+        return t.getWorldObj() == null ? 0L
+            : t.getWorldObj()
+                .getTotalWorldTime();
+    }
+
+    private static void fullBright() {
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
+        GL11.glDisable(GL11.GL_LIGHTING);
     }
 
     /** A pair of red lamps that take turns, on the front, the back or both. */
-    private void lamps(TileCrossing t, float x, float y, boolean front, boolean back, float partial) {
-        long now = t.getWorldObj()
-            .getTotalWorldTime();
-        boolean on = t.flashing(now), first = (now / 10 & 1) == 0;
+    private void lamps(TileCrossing t, float x, float y, float z, boolean front, boolean back, float partial) {
+        if (!front && !back) return;
+        long now = time(t);
+        boolean on = t.getWorldObj() != null && t.flashing(now), first = (now / 10 & 1) == 0;
+        GL11.glPushMatrix();
+        GL11.glTranslatef(x, y, z);
+        Models.bind();
+        Models.draw("lamp_bar");
         for (int side = 0; side < 2; side++) {
             if (side == 0 ? !front : !back) continue;
             GL11.glPushMatrix();
-            GL11.glTranslatef(x, y, 0F);
             if (side == 1) GL11.glRotatef(180F, 0F, 1F, 0F);
-            Models.bind();
-            Models.draw("lamp_bar");
             for (int i = 0; i < 2; i++) {
                 float cx = i == 0 ? -0.48F : 0.48F;
                 boolean lit = on && first == (i == 0);
                 Models.draw("lamp", cx, 0F, 0F);
                 float u = OpenGlHelper.lastBrightnessX, v = OpenGlHelper.lastBrightnessY;
-                if (lit) {
-                    OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
-                    GL11.glDisable(GL11.GL_LIGHTING);
-                }
+                if (lit) fullBright();
                 Models.draw(lit ? "lens_on" : "lens_off", cx, 0F, 0F);
                 if (lit) {
                     OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, u, v);
@@ -108,56 +182,60 @@ public class RenderDevice extends TileEntitySpecialRenderer {
             }
             GL11.glPopMatrix();
         }
+        GL11.glPopMatrix();
     }
 
-    private void gate(TileGate t, float partial) {
-        long now = t.getWorldObj()
-            .getTotalWorldTime();
-        float down = t.down(now + partial);
-        float dir = t.right ? 1F : -1F;
-        Models.draw("gate_box");
+    /** The counterweights and striped arm of a gate, turning about the shaft at the given height. */
+    private void arm(TileCrossing t, float y, int width, boolean right, float partial) {
+        long now = time(t);
+        boolean working = t.getWorldObj() != null;
+        float down = working ? t.down(now + partial) : 0F;
         GL11.glPushMatrix();
-        GL11.glTranslatef(dir * 0.2F, 0.55F, 0.36F);
+        GL11.glTranslatef(right ? 0.2F : -0.2F, y, 0.42F);
         // Everything is built pointing +x; turning it about y sends it left.
-        if (!t.right) GL11.glRotatef(180F, 0F, 1F, 0F);
-        GL11.glRotatef(88F * (1F - down), 0F, 0F, 1F);
+        if (!right) GL11.glRotatef(180F, 0F, 1F, 0F);
+        GL11.glRotatef(85F * (1F - down), 0F, 0F, 1F);
+        Models.bind();
         Models.draw("counterweight");
-        for (int i = 0; i < t.width * 2; i++) {
+        for (int i = 0; i < width * 2; i++) {
             Models.draw(i % 2 == 0 ? "arm_white" : "arm_red", i * 0.5F, 0F, 0F);
         }
-        // Three little lamps along the arm, the tip one steady.
-        boolean lit = t.flashing(now);
+        // Three lamps along the arm: the tip one steady, the other two taking turns.
+        boolean flashing = working && t.flashing(now);
+        float u = OpenGlHelper.lastBrightnessX, v = OpenGlHelper.lastBrightnessY;
         for (int i = 1; i <= 3; i++) {
-            if (!lit || i < 3 && (now / 10 & 1) == (i & 1)) continue;
-            OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
-            Models.draw("arm_light", i * t.width / 3F - 0.4F, 0.1F, 0F);
+            boolean lit = flashing && (i == 3 || (now / 10 & 1) == (i & 1));
+            if (lit) fullBright();
+            Models.draw(lit ? "arm_light" : "arm_light_off", i * width / 3F - 0.2F, 0F, 0F);
+            if (lit) {
+                OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, u, v);
+                GL11.glEnable(GL11.GL_LIGHTING);
+            }
         }
         GL11.glPopMatrix();
     }
 
-    private void crossbuck(float x, float y, boolean black, int tracks) {
-        int ink = black ? WHITE : 0x111111;
-        for (int i = 0; i < 2; i++) {
-            GL11.glPushMatrix();
-            GL11.glTranslatef(x, y, 0.12F + i * 0.028F);
-            GL11.glRotatef(i == 0 ? -45F : 45F, 0F, 0F, 1F);
-            Models.bind();
-            Models.draw(black ? "board_black" : "board_white");
-            word(i == 0 ? "RAIL    ROAD" : "CROSSING", ink, 0F, 0F, 0.014F, 1.95F, 0.24F);
-            GL11.glPopMatrix();
-        }
-        if (tracks > 1) {
-            box(x - 0.35F, y - 1.05F, 0.09F, x + 0.35F, y - 0.55F, 0.13F, WHITE);
-            word(tracks + "|TRACKS", 0x111111, x, y - 0.8F, 0.135F, 0.62F, 0.42F);
-        }
+    private void crossbuck(float x, float y, float z, boolean black, int tracks) {
         Models.bind();
+        Models.draw(black ? "crossbuck_black" : "crossbuck_white", x, y, z);
+        if (tracks > 1) {
+            box(x - 0.35F, y - 1.05F, z - 0.04F, x + 0.35F, y - 0.55F, z, WHITE);
+            word(tracks + "|TRACKS", 0x111111, x, y - 0.8F, z + 0.005F, 0.62F, 0.42F);
+            Models.bind();
+        }
     }
 
     private void bungalow(TileControl t) {
         Models.draw("cabinet");
         String[] s = t.texts();
-        word("U.P.R.R.|" + s[0] + "|M.P. " + s[1] + "|DOT " + s[2] + "|" + s[3], 0x111111, 0F, 1.73F, 0.475F, 0.66F,
-            0.78F);
+        word(s[4] + "|" + s[0], 0x111111, -0.1F, 2.03F, 0.51F, 0.62F, 0.26F);
+        word("M.P. " + s[1] + "|DOT " + s[2], 0x111111, -0.1F, 1.74F, 0.51F, 0.62F, 0.26F);
+        word("GRADE CROSSING HOTLINE|" + s[3], 0x111111, -0.1F, 1.49F, 0.51F, 0.62F, 0.18F);
+        if (s[5].length() > 0) {
+            box(-0.44F, 1.25F, 0.48F, 0.12F, 1.35F, 0.5F, 0x1D5FA8);
+            word(s[5], WHITE, -0.16F, 1.3F, 0.505F, 0.52F, 0.08F);
+        }
+        Models.bind();
     }
 
     private void sign(TileMarker t) {
@@ -165,7 +243,7 @@ public class RenderDevice extends TileEntitySpecialRenderer {
         String own = t.texts()[0] + "|" + t.texts()[1] + "|" + t.texts()[2];
         switch (t.type) {
             case 0:
-                crossbuck(0F, 2.4F, false, 1);
+                crossbuck(0F, 2.4F, 0.02F, false, 1);
                 break;
             case 1:
                 octagon(0F, 2.5F, 0.02F, 0.58F, WHITE);
