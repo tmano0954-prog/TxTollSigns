@@ -10,14 +10,46 @@ public class SignalSetup {
     public static final String[] COLORS = { "red", "yellow", "green", "flash" };
     public static final String[] COLOR_NAMES = { "Red", "Yellow", "Green", "Flashing yellow" };
     public static final String[] SHAPES = { "ball", "left", "right", "uturn_left", "uturn_right", "up_left",
-        "up_right", "straight" };
+        "up_right", "straight", "down", "down_left", "down_right" };
+    public static final String[] SHAPE_NAMES = { "Normal", "Left", "Right", "U-turn left", "U-turn right",
+        "Diagonal up left", "Diagonal up right", "Straight up", "Down", "Diagonal down left", "Diagonal down right" };
+    public static final String[] STYLES = { "All black", "Black + yellow reflective edge", "Yellow lights, black case",
+        "Yellow lights + reflective edge", "All yellow, no case" };
     public static final String[] MOUNTS = { "Post top", "Under arm", "Side of pole" };
     public static final String[] LAYOUTS = { "Vertical", "Horizontal", "Doghouse (5)" };
     public static final int VERTICAL = 0, HORIZONTAL = 1, DOGHOUSE = 2;
     private static final float[][] DOG = { { 0F, 1F }, { -0.5F, 0F }, { 0.5F, 0F }, { -0.5F, -1F }, { 0.5F, -1F } };
 
     public int sections = 3, mount, layout, phase;
-    /** A bulb is color * 8 + shape. Top to bottom, or left to right. */
+    /**
+     * A bulb number: the first eight shapes are color * 8 + shape, so lights saved earlier keep their bulbs; the
+     * shapes added later follow after those.
+     */
+    public static int bulb(int color, int shape) {
+        return shape < 8 ? color * 8 + shape : 32 + color * 3 + shape - 8;
+    }
+
+    public static int colorOf(int bulb) {
+        return bulb < 32 ? bulb / 8 : (bulb - 32) / 3;
+    }
+
+    public static int shapeOf(int bulb) {
+        return bulb < 32 ? bulb % 8 : 8 + (bulb - 32) % 3;
+    }
+
+    /** Which of STYLES the head has now. */
+    public int style() {
+        if (!backplate) return yellowBody ? 4 : 0;
+        return (yellowBody ? 2 : 0) + (yellowEdge ? 1 : 0);
+    }
+
+    public void setStyle(int style) {
+        yellowBody = style >= 2;
+        yellowEdge = style == 1 || style == 3;
+        backplate = style != 4;
+    }
+
+    /** See bulb(). Top to bottom, or left to right. */
     public final int[] bulbs = { 0, 8, 16, 17, 17 };
     public boolean backplate = true, yellowEdge = true, yellowBody;
 
@@ -43,7 +75,7 @@ public class SignalSetup {
 
     public boolean hasTurnArrow() {
         for (int i = 0; i < count(); i++) {
-            int shape = bulbs[i] % 8;
+            int shape = shapeOf(bulbs[i]);
             if (shape >= 1 && shape <= 4) return true;
         }
         return false;
@@ -51,14 +83,14 @@ public class SignalSetup {
 
     private boolean hasFlashing(int shape) {
         for (int i = 0; i < count(); i++) {
-            if (bulbs[i] == 24 + shape) return true;
+            if (bulbs[i] == bulb(3, shape)) return true;
         }
         return false;
     }
 
     /** Whether a bulb is lit; through and turn are the Timing states, blink the flasher clock. */
     public boolean lit(int bulb, Timing timing, int through, int turn, boolean blink) {
-        int color = bulb / 8, shape = bulb % 8;
+        int color = colorOf(bulb), shape = shapeOf(bulb);
         if (timing.mode == Timing.OFF) return false;
         if (timing.mode == Timing.FLASH_RED) return color == 0 && blink;
         if (timing.mode == Timing.FLASH_YELLOW) return (color == 1 || color == 3) && blink;
@@ -71,8 +103,8 @@ public class SignalSetup {
     }
 
     public static String texture(int bulb, boolean on) {
-        int color = bulb / 8;
-        return "textures/signal/" + COLORS[color == 3 ? 1 : color] + "_" + SHAPES[bulb % 8] + (on ? "_on" : "")
+        int color = colorOf(bulb);
+        return "textures/signal/" + COLORS[color == 3 ? 1 : color] + "_" + SHAPES[shapeOf(bulb)] + (on ? "_on" : "")
             + ".png";
     }
 

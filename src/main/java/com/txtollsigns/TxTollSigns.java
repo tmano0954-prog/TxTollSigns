@@ -14,7 +14,8 @@ import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 
-@Mod(modid = TxTollSigns.ID, name = "Texas toll route signs (NTTA, TXToll, HCTRA)", version = "1.0.0")
+@Mod(modid = TxTollSigns.ID, name = "Texas toll route signs (NTTA, TXToll, HCTRA)", version = "1.0.0",
+    dependencies = "required-after:txdotapi")
 public class TxTollSigns {
 
     public static final String ID = "txtollsigns";
@@ -61,6 +62,11 @@ public class TxTollSigns {
         CreativeTabs signalTab = tab("signals", Item.getItemFromBlock(signal));
         signal.setCreativeTab(signalTab);
         GameRegistry.registerTileEntity(TileSignal.class, ID + ":signal");
+
+        Block blankout = new BlockBlankout();
+        GameRegistry.registerBlock(blankout, "blankout");
+        blankout.setCreativeTab(signalTab);
+        GameRegistry.registerTileEntity(TileBlankout.class, ID + ":blankout");
 
         CreativeTabs structureTab = null, westparkTab = null, tomballTab = null;
         java.util.Map<String, Block> parts = new java.util.HashMap<String, Block>();
@@ -112,6 +118,7 @@ public class TxTollSigns {
         network.registerMessage(MessageSetGuide.Handler.class, MessageSetGuide.class, 1, Side.SERVER);
         network.registerMessage(MessageSetSignal.Handler.class, MessageSetSignal.class, 2, Side.SERVER);
         network.registerMessage(MessageSetStreet.Handler.class, MessageSetStreet.class, 3, Side.SERVER);
+        network.registerMessage(MessageSetBlankout.Handler.class, MessageSetBlankout.class, 4, Side.SERVER);
     }
 
     @Mod.EventHandler

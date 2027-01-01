@@ -1,0 +1,21 @@
+// Only used when this folder is built on its own.
+pluginManagement {
+    repositories {
+        maven {
+            name = 'GTNH Maven'
+            url = 'https://nexus.gtnewhorizons.com/repository/public/'
+        }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+    plugins {
+        id 'com.gtnewhorizons.retrofuturagradle' version '2.0.2'
+    }
+}
+
+plugins {
+    // downloads Java 8 for compiling if you don't have it
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'TxDOT-API'

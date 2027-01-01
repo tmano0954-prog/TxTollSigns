@@ -16,4 +16,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: TxTollSigns-jar
-          path: build/libs/*.jar
+          path: |
+            build/libs/*.jar
+            txdotapi/build/libs/*.jar

@@ -197,3 +197,4 @@ tile.txtollsigns.s_tomball_arch.name=Tomball Gantry Arch
 tile.txtollsigns.s_tomball_canopy.name=Tomball Canopy Section
 tile.txtollsigns.guide_rigid.name=Guide Sign (Rigid Back)
 tile.txtollsigns.guide_flat.name=Guide Sign (Flat Back)
+tile.txtollsigns.blankout.name=LED Blank-Out Sign (crouch + hit to customize)

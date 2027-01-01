@@ -1,5 +1,7 @@
 package com.txtollsigns;
 
+import com.txdotapi.Wired;
+
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;

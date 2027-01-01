@@ -22,6 +22,7 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry.bindTileEntitySpecialRenderer(TileUPost.class, new RenderUPost());
         ClientRegistry.bindTileEntitySpecialRenderer(TileSignal.class, new RenderSignal());
         ClientRegistry.bindTileEntitySpecialRenderer(TileStreet.class, new RenderStreet());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileBlankout.class, new RenderBlankout());
         MinecraftForgeClient.registerItemRenderer(TxTollSigns.connector, new RenderConnector());
         SignClickHandler clicks = new SignClickHandler();
         MinecraftForge.EVENT_BUS.register(clicks);
@@ -39,7 +40,9 @@ public class ClientProxy extends CommonProxy {
             ((BlockStreet) Block.getBlockFromItem(
                 player.getHeldItem()
                     .getItem())).design);
+        if (id == 3) return new GuiBlankout(player.getHeldItem());
         TileEntity te = world.getTileEntity(x, y, z);
+        if (te instanceof TileBlankout) return new GuiBlankout((TileBlankout) te);
         if (te instanceof TileSignal) return new GuiSignal((TileSignal) te);
         if (te instanceof TileStreet) return new GuiStreet((TileStreet) te);
         if (te instanceof TileGuide) return new GuiGuide((TileGuide) te);

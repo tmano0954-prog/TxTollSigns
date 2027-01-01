@@ -1,10 +1,10 @@
 package com.txtollsigns;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.util.ResourceLocation;
 
 import org.lwjgl.opengl.GL11;
+
+import com.txdotapi.Lettering;
 
 /**
  * Draws a guide sign in sign units with y pointing down. The editor and the world renderer both use it, so the
@@ -12,7 +12,6 @@ import org.lwjgl.opengl.GL11;
  */
 public class GuideDraw {
 
-    private static float z;
     /** The exit number of the sign being drawn or measured. */
     static String exit = "";
     private static int corners;
@@ -23,7 +22,7 @@ public class GuideDraw {
     }
 
     public static void sign(GuideData d, String toll) {
-        z = 0F;
+        Lettering.begin();
         exit = d.exit;
         corners = d.corners;
         GL11.glEnable(GL11.GL_BLEND);
@@ -131,55 +130,16 @@ public class GuideDraw {
     }
 
     public static int textWidth(String t, int font) {
-        int total = -Styles.GLYPH_GAP;
-        for (int i = 0; i < t.length(); i++) {
-            char c = t.charAt(i);
-            if (c >= 32 && c <= 126) total += Styles.GLYPH_WIDTHS[font][c - 32] + Styles.GLYPH_GAP;
-        }
-        return Math.max(0, total);
+        return Lettering.textWidth(t, font);
     }
 
-    /**
-     * Text centered on a point, with capitals `cap` tall unless that would be too big for the box. A | starts a new
-     * line. `stretch` makes the letters wider or narrower.
-     */
     public static void lettering(String t, int font, int rgb, float cx, float cy, float maxWidth, float maxHeight,
         float cap, float stretch) {
-        String[] lines = t.split("\\|", -1);
-        int widest = 0;
-        for (String line : lines) {
-            widest = Math.max(widest, textWidth(line, font));
-        }
-        if (widest == 0) return;
-        float tall = 1F + (lines.length - 1) * 1.35F;
-        float scale = Math.min(Math.min(cap, maxHeight / tall) / Styles.CAP_HEIGHT, maxWidth / (widest * stretch));
-        float step = Styles.CAP_HEIGHT * scale * 1.35F;
-        for (int i = 0; i < lines.length; i++) {
-            line(lines[i], font, rgb, cx, cy + (i - (lines.length - 1) / 2F) * step, scale, stretch);
-        }
+        Lettering.lettering(t, font, rgb, cx, cy, maxWidth, maxHeight, cap, stretch);
     }
 
     public static void lettering(String t, int font, int rgb, float cx, float cy, float maxWidth, float cap) {
         lettering(t, font, rgb, cx, cy, maxWidth, 4096F, cap, 1F);
-    }
-
-    private static void line(String t, int font, int rgb, float cx, float cy, float scale, float stretch) {
-        float sx = scale * stretch;
-        float x = cx - textWidth(t, font) * sx / 2F;
-        float top = cy - Styles.CAP_HEIGHT * scale / 2F - Styles.CAP_TOP * scale;
-        z += 0.3F;
-        color(rgb);
-        for (int i = 0; i < t.length(); i++) {
-            char c = t.charAt(i);
-            if (c < 32 || c > 126) continue;
-            int gw = Styles.GLYPH_WIDTHS[font][c - 32];
-            if (c != ' ') {
-                bind("fonts/" + Styles.FONTS[font] + "/" + String.format("%03d", (int) c));
-                quad(x, top, x + gw * sx, top + Styles.GLYPH_SIZE * scale, gw / (float) Styles.GLYPH_SIZE);
-            }
-            x += (gw + Styles.GLYPH_GAP) * sx;
-        }
-        GL11.glColor4f(1F, 1F, 1F, 1F);
     }
 
     /**
@@ -203,55 +163,14 @@ public class GuideDraw {
 
     /** Starts the layering again for something drawn outside sign(). */
     public static void begin() {
-        z = 0F;
+        Lettering.begin();
     }
 
     public static void image(String name, float x, float y, float w, float h, int rgb) {
-        z += 0.3F;
-        color(rgb);
-        bind(name);
-        quad(x, y, x + w, y + h, 1F);
-        GL11.glColor4f(1F, 1F, 1F, 1F);
+        Lettering.image(new ResourceLocation(TxTollSigns.ID, "textures/" + name + ".png"), x, y, w, h, rgb);
     }
 
-    /** A filled rectangle with rounded corners. */
     public static void round(float x, float y, float w, float h, float r, int rgb) {
-        z += 0.3F;
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
-        color(rgb);
-        Tessellator t = Tessellator.instance;
-        t.startDrawing(GL11.GL_POLYGON);
-        // Counter-clockwise on screen: bottom right, top right, top left, bottom left.
-        float[][] corners = { { x + w - r, y + h - r, -90 }, { x + w - r, y + r, 0 }, { x + r, y + r, 90 },
-            { x + r, y + h - r, 180 } };
-        for (float[] c : corners) {
-            for (int i = 0; i <= 4; i++) {
-                double a = Math.toRadians(c[2] + i * 22.5);
-                t.addVertex(c[0] + r * Math.cos(a), c[1] - r * Math.sin(a), z);
-            }
-        }
-        t.draw();
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
-        GL11.glColor4f(1F, 1F, 1F, 1F);
-    }
-
-    private static void color(int rgb) {
-        GL11.glColor4f((rgb >> 16 & 255) / 255F, (rgb >> 8 & 255) / 255F, (rgb & 255) / 255F, 1F);
-    }
-
-    private static void bind(String name) {
-        Minecraft.getMinecraft()
-            .getTextureManager()
-            .bindTexture(new ResourceLocation(TxTollSigns.ID, "textures/" + name + ".png"));
-    }
-
-    private static void quad(float x0, float y0, float x1, float y1, float u1) {
-        Tessellator t = Tessellator.instance;
-        t.startDrawingQuads();
-        t.addVertexWithUV(x0, y1, z, 0, 1);
-        t.addVertexWithUV(x1, y1, z, u1, 1);
-        t.addVertexWithUV(x1, y0, z, u1, 0);
-        t.addVertexWithUV(x0, y0, z, 0, 0);
-        t.draw();
+        Lettering.round(x, y, w, h, r, rgb);
     }
 }

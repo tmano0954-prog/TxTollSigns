@@ -18,6 +18,8 @@ public class TileController extends TileStructure {
 
     public void setTiming(NBTTagCompound tag) {
         timing.read(tag);
+        // Repeats start over each time the box is set.
+        if (worldObj != null) timing.start = worldObj.getTotalWorldTime() / 20D;
         changed();
     }
 

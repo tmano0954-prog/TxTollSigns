@@ -1,0 +1,35 @@
+plugins {
+    id 'java-library'
+    id 'com.gtnewhorizons.retrofuturagradle'
+}
+
+group = 'com.txdotapi'
+version = '1.0.0'
+
+base {
+    archivesName = 'TxDOT-API'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+        vendor = JvmVendorSpec.AZUL
+    }
+}
+
+minecraft {
+    mcVersion = '1.7.10'
+    username = 'Developer'
+}
+
+repositories {
+    maven {
+        name = 'GTNH Maven'
+        url = 'https://nexus.gtnewhorizons.com/repository/public/'
+    }
+    mavenCentral()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

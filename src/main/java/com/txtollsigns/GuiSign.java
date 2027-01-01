@@ -240,9 +240,7 @@ public class GuiSign extends GuiScreen {
             if (c != ' ') {
                 mc.getTextureManager()
                     .bindTexture(
-                        new ResourceLocation(
-                            TxTollSigns.ID,
-                            "textures/fonts/" + Styles.FONTS[f] + "/" + String.format("%03d", (int) c) + ".png"));
+                        com.txdotapi.Fonts.texture(f, c));
                 quad(x, y, x + gw * scale, y + Styles.GLYPH_SIZE * scale, gw / (float) Styles.GLYPH_SIZE, 1F);
             }
             x += (gw + Styles.GLYPH_GAP) * scale;

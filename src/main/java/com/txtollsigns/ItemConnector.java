@@ -1,5 +1,7 @@
 package com.txtollsigns;
 
+import com.txdotapi.Wired;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -22,7 +24,7 @@ public class ItemConnector extends Item {
     /** 0 for things that get wired, 1 for a solar panel, 2 for a control box, -1 for anything else. */
     private static int rank(TileEntity te) {
         if (te instanceof TileController) return 2;
-        if (te instanceof TileSignal || te instanceof TileGuide) return 0;
+        if (te instanceof TileSignal || te instanceof TileBlankout || te instanceof TileGuide) return 0;
         if (te instanceof TileStructure && te.getBlockType() instanceof BlockStructure) {
             String id = Structures.IDS[((BlockStructure) te.getBlockType()).type];
             if (id.equals("solar_panel")) return 1;
@@ -50,8 +52,8 @@ public class ItemConnector extends Item {
         boolean first = rank(other) < rank(te);
         TileEntity wired = first ? other : te, source = first ? te : other;
         if (rank(wired) == rank(source)) say(player, "Wire one of those to a control box or solar panel.");
-        else if (wired instanceof TileSignal && !(source instanceof TileController))
-            say(player, "Traffic lights plug into a control box.");
+        else if ((wired instanceof TileSignal || wired instanceof TileBlankout) && !(source instanceof TileController))
+            say(player, "Traffic lights and blank-out signs plug into a control box.");
         else if (wired.getDistanceFrom(source.xCoord + 0.5D, source.yCoord + 0.5D, source.zCoord + 0.5D)
             > REACH * REACH) say(player, "Too far apart for one wire.");
         else {

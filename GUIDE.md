@@ -87,3 +87,7 @@ Lettering for Series C, D, E, E(M) and F is drawn from Roadgeek 2014 (MIT, see t
   the underside of the arm.
 - Street Name Signs tab: crouch + hit to type the name, abbreviation and block numbers.
 - Tomball Tollway tab: the complete gantry, or its pylon, house, arch and canopy pieces.
+
+## TxDOT API (required)
+The `txdotapi` folder builds a second jar, TxDOT API: the fonts, lettering and shared code. Put both jars in `mods`.
+Unofficial; not affiliated with the Texas Department of Transportation.

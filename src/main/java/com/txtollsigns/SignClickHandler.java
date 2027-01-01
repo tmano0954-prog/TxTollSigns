@@ -71,7 +71,8 @@ public class SignClickHandler {
             if (te instanceof TileSign) return false;
             if (te instanceof TileGuide || te instanceof TileController
                 || te instanceof TileSignal
-                || te instanceof TileStreet) hit = te;
+                || te instanceof TileStreet
+                || te instanceof TileBlankout) hit = te;
             // Something solid in front of a sign keeps its own click.
             else best = eye.distanceTo(over.hitVec);
         }
@@ -80,9 +81,9 @@ public class SignClickHandler {
             for (Object o : mc.theWorld.loadedTileEntityList) {
                 double d = -1;
                 if (o instanceof TileGuide) d = distance((TileGuide) o, eye, look);
-                else if (o instanceof TileSignal || o instanceof TileStreet) {
+                else if (o instanceof TileSignal || o instanceof TileStreet || o instanceof TileBlankout) {
                     AxisAlignedBB box = o instanceof TileSignal ? ((TileSignal) o).clickBox()
-                        : ((TileStreet) o).clickBox();
+                        : o instanceof TileStreet ? ((TileStreet) o).clickBox() : ((TileBlankout) o).clickBox();
                     MovingObjectPosition ray = box.calculateIntercept(eye, end);
                     if (ray != null) d = eye.distanceTo(ray.hitVec);
                 }
@@ -99,6 +100,7 @@ public class SignClickHandler {
         Block block = held == null ? null : Block.getBlockFromItem(held.getItem());
         if (block instanceof BlockSignal) player.openGui(TxTollSigns.instance, 1, mc.theWorld, 0, 0, 0);
         else if (block instanceof BlockStreet) player.openGui(TxTollSigns.instance, 2, mc.theWorld, 0, 0, 0);
+        else if (block instanceof BlockBlankout) player.openGui(TxTollSigns.instance, 3, mc.theWorld, 0, 0, 0);
         else return false;
         return true;
     }

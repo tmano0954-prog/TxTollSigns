@@ -19,6 +19,10 @@ public class Timing {
     public static final int RED = 0, YELLOW = 1, GREEN = 2, YIELD = 3, CLEARING = 4;
 
     public int mode = AUTO;
+    /** How many times the program runs before the lights stay red; 0 runs for ever. */
+    public int repeat;
+    /** World time, in seconds, when the box was last set. Repeats count from here. */
+    public double start;
     public final int[] seconds = AUTO_SECONDS.clone();
 
     public int[] active() {
@@ -36,7 +40,9 @@ public class Timing {
         int[] s = active();
         int a = length(arrowsA), cycle = a + length(arrowsB);
         if (cycle <= 0) return new int[] { RED, RED };
-        double t = (time - s[5]) % cycle;
+        if (repeat > 0 && (time < start + s[5] || time >= start + s[5] + (double) repeat * cycle))
+            return new int[] { RED, RED };
+        double t = (time - (repeat > 0 ? start : 0D) - s[5]) % cycle;
         if (t < 0) t += cycle;
         if (phase != (t < a ? 0 : 1)) return new int[] { RED, RED };
         if (phase == 1) t -= a;
@@ -53,6 +59,8 @@ public class Timing {
     public NBTTagCompound write() {
         NBTTagCompound t = new NBTTagCompound();
         t.setInteger("mode", mode);
+        t.setInteger("repeat", repeat);
+        t.setDouble("start", start);
         t.setIntArray("seconds", seconds.clone());
         return t;
     }
@@ -60,6 +68,8 @@ public class Timing {
     public void read(NBTTagCompound t) {
         if (!t.hasKey("mode")) return;
         mode = Math.max(0, Math.min(MODES.length - 1, t.getInteger("mode")));
+        repeat = Math.max(0, Math.min(999, t.getInteger("repeat")));
+        start = t.getDouble("start");
         int[] s = t.getIntArray("seconds");
         for (int i = 0; i < seconds.length && i < s.length; i++) {
             seconds[i] = Math.max(0, Math.min(999, s[i]));
