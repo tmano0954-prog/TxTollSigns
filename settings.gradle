@@ -16,3 +16,4 @@ plugins {
 
 rootProject.name = 'TxTollSigns'
 include 'txdotapi'
+include 'txrail'

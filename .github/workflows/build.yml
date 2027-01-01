@@ -19,3 +19,4 @@ jobs:
           path: |
             build/libs/*.jar
             txdotapi/build/libs/*.jar
+            txrail/build/libs/*.jar

@@ -1,0 +1,44 @@
+plugins {
+    id 'java-library'
+    id 'com.gtnewhorizons.retrofuturagradle'
+}
+
+group = 'com.txrail'
+version = '1.0.0'
+
+base {
+    archivesName = 'TxDOT-Railroad-Crossings'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+        vendor = JvmVendorSpec.AZUL
+    }
+}
+
+minecraft {
+    mcVersion = '1.7.10'
+    username = 'Developer'
+}
+
+repositories {
+    maven {
+        name = 'GTNH Maven'
+        url = 'https://nexus.gtnewhorizons.com/repository/public/'
+    }
+    mavenCentral()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+dependencies {
+    implementation project(':txdotapi')
+}
+
+// trackapi/lib is a copy of TrackAPI's interfaces (MIT), only to compile against. The real mod provides them.
+tasks.named('jar') {
+    exclude 'trackapi/**'
+}
