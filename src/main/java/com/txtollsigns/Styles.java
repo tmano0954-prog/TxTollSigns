@@ -8,7 +8,7 @@ import com.txdotapi.Fonts;
 /** Generated list of sign styles. Only append to a group: item damage is the position in it. */
 public final class Styles {
 
-    public static final String[] GROUPS = { "interstate", "txtoll", "ntta", "hctra", "fortbend", "markers", "arrows", "texpress" };
+    public static final String[] GROUPS = { "interstate", "txtoll", "ntta", "hctra", "fortbend", "markers", "arrows", "texpress", "beltway8" };
     public static final String[] FONTS = Fonts.FONTS;
     public static final String[] FONT_NAMES = Fonts.FONT_NAMES;
     public static final int[][] GLYPH_WIDTHS = Fonts.GLYPH_WIDTHS;
@@ -159,6 +159,16 @@ public final class Styles {
         add("texpress", "texpress_interstate", 1.0000F, 0.8970F, "", 0xFFFFFF, 0.1400F, 0.2100F, 0.8600F, 0.6100F);
         add("texpress", "texpress_183", 0.9332F, 1.0000F, "", 0xFFFFFF, 0.0647F, 0.2699F, 0.9314F, 0.6900F);
         add("texpress", "texpress_183_star", 1.0000F, 1.0000F, "", 0xFFFFFF, 0.0817F, 0.2453F, 0.9144F, 0.6622F);
+        add("beltway8", "bw8_toll_bridge", 0.7500F, 1.0000F);
+        add("beltway8", "bw8_ahead", 0.7000F, 0.5040F);
+        add("beltway8", "bw8_left", 0.7000F, 0.5040F);
+        add("beltway8", "bw8_right", 0.7000F, 0.5040F);
+        add("beltway8", "bw8_sharp_left", 0.7000F, 0.5040F);
+        add("beltway8", "bw8_sharp_right", 0.7000F, 0.5040F);
+        add("beltway8", "bw8_up_left", 0.7000F, 0.5040F);
+        add("beltway8", "bw8_up_right", 0.7000F, 0.5040F);
+        add("beltway8", "bw8_uturn_left", 0.7000F, 0.5040F);
+        add("beltway8", "bw8_uturn_right", 0.7000F, 0.5040F);
     }
 
     public static List<Style> group(String group) {
