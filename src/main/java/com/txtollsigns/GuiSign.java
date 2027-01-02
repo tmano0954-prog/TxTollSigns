@@ -23,7 +23,7 @@ public class GuiSign extends GuiScreen {
     private final List<Styles.Style> styles;
     private int index, align, size, font, color;
     private String text;
-    private boolean picking, dragging;
+    private boolean picking, dragging, boxed;
     private float tx, ty, textSize, stretch, dragX, dragY;
     /** Screen height of the previewed sign. */
     private float shownHeight = 64F;
@@ -33,7 +33,8 @@ public class GuiSign extends GuiScreen {
     public GuiSign(TileSign tile) {
         this.tile = tile;
         styles = Styles.group(tile.getStyle().group);
-        index = styles.indexOf(tile.getStyle());
+        index = styles.indexOf(Styles.byId(Styles.baseId(tile.getStyle().id)));
+        boxed = tile.getStyle().id.endsWith(Styles.BOX);
         align = tile.align;
         size = tile.size;
         font = tile.getFont();
@@ -64,6 +65,12 @@ public class GuiSign extends GuiScreen {
             buttonList.add(new GuiButton(6, left + 73, top + 195, 100, 14, "Back"));
             return;
         }
+        if (Styles.canBox(styles.get(index))) {
+            // Express toll shields only take a number and the white square around the logo.
+            buttonList.add(new GuiButton(8, left + 8, top + 80, 134, 20, "White box: " + (boxed ? "On" : "Off")));
+            buttonList.add(new GuiButton(7, left + 73, top + 180, 100, 20, I18n.format("gui.done")));
+            return;
+        }
         buttonList.add(new GuiButton(0, left + 8, top + 30, 20, 20, "<"));
         buttonList.add(new GuiButton(1, left + 122, top + 30, 20, 20, ">"));
         buttonList.add(new GuiButton(2, left + 8, top + 54, 134, 20, TileSign.COLOR_NAMES[color]));
@@ -92,6 +99,8 @@ public class GuiSign extends GuiScreen {
         } else if (button.id == 14) {
             tx = ty = 0F;
             textSize = stretch = 1F;
+        } else if (button.id == 8) {
+            boxed = !boxed;
         } else if (button.id == 2) {
             color = (color + 1) % TileSign.COLORS.length;
         } else if (button.id == 3) {
@@ -150,6 +159,12 @@ public class GuiSign extends GuiScreen {
         field.updateCursorCounter();
     }
 
+    /** The picked sign, in its boxed version when the switch is on. */
+    private Styles.Style chosen() {
+        Styles.Style s = styles.get(index);
+        return boxed && Styles.canBox(s) ? Styles.byId(s.id + Styles.BOX) : s;
+    }
+
     /** Closing the screen by any route saves the sign. */
     @Override
     public void onGuiClosed() {
@@ -159,7 +174,7 @@ public class GuiSign extends GuiScreen {
                 tile.xCoord,
                 tile.yCoord,
                 tile.zCoord,
-                styles.get(index).id,
+                chosen().id,
                 text,
                 align,
                 size,
@@ -194,7 +209,7 @@ public class GuiSign extends GuiScreen {
         drawCenteredString(fontRendererObj, I18n.format("gui.txtollsigns.title"), left + W / 2, top + 8, 0xFFFFFF);
         String name = fontRendererObj.trimStringToWidth(I18n.format("sign.txtollsigns." + s.id), 90);
         drawCenteredString(fontRendererObj, name, left + 75, top + 36, 0xFFFF55);
-        preview(s);
+        preview(chosen());
         if (s.hasText()) {
             drawString(fontRendererObj, "Sign number", left + 12, top + 130, 0xFFFFFF);
             field.drawTextBox();

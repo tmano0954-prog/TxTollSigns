@@ -111,7 +111,14 @@ public class GuiGuide extends GuiScreen {
             }
             List<int[]> ids = new ArrayList<int[]>();
             List<String> labels = new ArrayList<String>();
-            if (textMode) {
+            boolean logo = e.type == GuideData.SHIELD && Styles.canBox(Styles.byId(e.ref));
+            if (logo) {
+                textMode = false;
+                add(ids, labels, 21, "Size -");
+                add(ids, labels, 22, "Size +");
+                add(ids, labels, 43, "White box: " + (e.ref.endsWith(Styles.BOX) ? "On" : "Off"));
+                add(ids, labels, 29, "Delete");
+            } else if (textMode) {
                 add(ids, labels, 26, "Font");
                 add(ids, labels, 34, "A -");
                 add(ids, labels, 35, "A +");
@@ -236,6 +243,8 @@ public class GuiGuide extends GuiScreen {
         } else if (e != null && id == 38) {
             e.tx = e.ty = 0F;
             e.textSize = e.stretch = 1F;
+        } else if (e != null && id == 43) {
+            e.ref = e.ref.endsWith(Styles.BOX) ? Styles.baseId(e.ref) : e.ref + Styles.BOX;
         } else if (id == 30) {
             mc.displayGuiScreen(null);
             return;

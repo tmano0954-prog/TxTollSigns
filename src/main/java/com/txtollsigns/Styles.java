@@ -177,14 +177,29 @@ public final class Styles {
         add("dnt", "dnt_circle_uturn_left", 1.0000F, 1.0000F);
         add("dnt", "dnt_circle_uturn_right", 1.0000F, 1.0000F);
         add("dnt", "dnt_circle_plain", 1.0000F, 1.0000F);
+        add("txtoll", "express_interstate_box", 1.0000F, 1.0000F, "", 0xFFFFFF, 0.1833F, 0.4158F, 0.8180F, 0.6491F);
+        add("texpress", "express_white_interstate_box", 1.0000F, 1.0000F, "", 0xFFFFFF, 0.2169F, 0.4180F, 0.7831F, 0.6263F);
     }
 
     public static List<Style> group(String group) {
         List<Style> out = new ArrayList<Style>();
         for (Style s : ALL) {
-            if (s.group.equals(group)) out.add(s);
+            // The boxed logo versions are a switch in the editors, not signs of their own.
+            if (s.group.equals(group) && !s.id.endsWith(BOX)) out.add(s);
         }
         return out;
+    }
+
+    /** Ending of the version of a sign with a white square around its logo. */
+    public static final String BOX = "_box";
+
+    public static String baseId(String id) {
+        return id.endsWith(BOX) ? id.substring(0, id.length() - BOX.length()) : id;
+    }
+
+    public static boolean canBox(Style s) {
+        String boxed = baseId(s.id) + BOX;
+        return byId(boxed).id.equals(boxed);
     }
 
     public static Style byId(String id) {

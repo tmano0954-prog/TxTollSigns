@@ -89,7 +89,7 @@ public class BlockSign extends BlockContainer {
         TileEntity te = world.getTileEntity(x, y, z);
         if (te instanceof TileSign) {
             List<Styles.Style> styles = Styles.group(group);
-            damage = Math.max(0, styles.indexOf(((TileSign) te).getStyle()));
+            damage = Math.max(0, styles.indexOf(Styles.byId(Styles.baseId(((TileSign) te).getStyle().id))));
         }
         return new ItemStack(Item.getItemFromBlock(this), 1, damage);
     }
