@@ -160,15 +160,15 @@ public final class Styles {
         add("texpress", "texpress_183", 0.9332F, 1.0000F, "", 0xFFFFFF, 0.0647F, 0.2699F, 0.9314F, 0.6900F);
         add("texpress", "texpress_183_star", 1.0000F, 1.0000F, "", 0xFFFFFF, 0.0817F, 0.2453F, 0.9144F, 0.6622F);
         add("beltway8", "bw8_toll_bridge", 0.7500F, 1.0000F);
-        add("beltway8", "bw8_ahead", 0.7000F, 0.5040F);
-        add("beltway8", "bw8_left", 0.7000F, 0.5040F);
-        add("beltway8", "bw8_right", 0.7000F, 0.5040F);
-        add("beltway8", "bw8_sharp_left", 0.7000F, 0.5040F);
-        add("beltway8", "bw8_sharp_right", 0.7000F, 0.5040F);
-        add("beltway8", "bw8_up_left", 0.7000F, 0.5040F);
-        add("beltway8", "bw8_up_right", 0.7000F, 0.5040F);
-        add("beltway8", "bw8_uturn_left", 0.7000F, 0.5040F);
-        add("beltway8", "bw8_uturn_right", 0.7000F, 0.5040F);
+        add("beltway8", "bw8_toll_bridge_ahead", 0.7500F, 1.0000F);
+        add("beltway8", "bw8_toll_bridge_left", 0.7500F, 1.0000F);
+        add("beltway8", "bw8_toll_bridge_right", 0.7500F, 1.0000F);
+        add("beltway8", "bw8_toll_bridge_sharp_left", 0.7500F, 1.0000F);
+        add("beltway8", "bw8_toll_bridge_sharp_right", 0.7500F, 1.0000F);
+        add("beltway8", "bw8_toll_bridge_up_left", 0.7500F, 1.0000F);
+        add("beltway8", "bw8_toll_bridge_up_right", 0.7500F, 1.0000F);
+        add("beltway8", "bw8_toll_bridge_uturn_left", 0.7500F, 1.0000F);
+        add("beltway8", "bw8_toll_bridge_uturn_right", 0.7500F, 1.0000F);
     }
 
     public static List<Style> group(String group) {
