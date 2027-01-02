@@ -8,7 +8,7 @@ import com.txdotapi.Fonts;
 /** Generated list of sign styles. Only append to a group: item damage is the position in it. */
 public final class Styles {
 
-    public static final String[] GROUPS = { "interstate", "txtoll", "ntta", "hctra", "fortbend", "markers", "arrows", "texpress", "beltway8" };
+    public static final String[] GROUPS = { "interstate", "txtoll", "ntta", "hctra", "fortbend", "markers", "arrows", "texpress", "beltway8", "dnt" };
     public static final String[] FONTS = Fonts.FONTS;
     public static final String[] FONT_NAMES = Fonts.FONT_NAMES;
     public static final int[][] GLYPH_WIDTHS = Fonts.GLYPH_WIDTHS;
@@ -50,7 +50,7 @@ public final class Styles {
     }
 
     static {
-        add("txtoll", "express_interstate", 1.0000F, 1.0000F, "", 0xFFFFFF, 0.1400F, 0.3600F, 0.8600F, 0.6900F);
+        add("txtoll", "express_interstate", 1.0000F, 1.0000F, "", 0xFFFFFF, 0.1833F, 0.4158F, 0.8180F, 0.6491F);
         add("txtoll", "toll_interstate", 1.0000F, 1.0000F, "", 0xFFFFFF, 0.1500F, 0.2200F, 0.8500F, 0.5700F);
         add("txtoll", "toll_state", 1.0000F, 1.0000F, "", 0x000000, 0.1200F, 0.1000F, 0.8800F, 0.5400F);
         add("txtoll", "toll_us", 1.0000F, 1.0000F, "", 0x000000, 0.1600F, 0.1500F, 0.8400F, 0.4900F);
@@ -163,12 +163,20 @@ public final class Styles {
         add("beltway8", "bw8_toll_bridge_ahead", 0.7500F, 1.0000F);
         add("beltway8", "bw8_toll_bridge_left", 0.7500F, 1.0000F);
         add("beltway8", "bw8_toll_bridge_right", 0.7500F, 1.0000F);
-        add("beltway8", "bw8_toll_bridge_sharp_left", 0.7500F, 1.0000F);
-        add("beltway8", "bw8_toll_bridge_sharp_right", 0.7500F, 1.0000F);
         add("beltway8", "bw8_toll_bridge_up_left", 0.7500F, 1.0000F);
         add("beltway8", "bw8_toll_bridge_up_right", 0.7500F, 1.0000F);
         add("beltway8", "bw8_toll_bridge_uturn_left", 0.7500F, 1.0000F);
         add("beltway8", "bw8_toll_bridge_uturn_right", 0.7500F, 1.0000F);
+        add("texpress", "express_white_interstate", 1.0000F, 1.0000F, "", 0xFFFFFF, 0.2169F, 0.4180F, 0.7831F, 0.6263F);
+        add("ntta", "pgbt_green", 1.0000F, 0.8347F);
+        add("dnt", "dnt_circle_ahead", 1.0000F, 1.0000F);
+        add("dnt", "dnt_circle_left", 1.0000F, 1.0000F);
+        add("dnt", "dnt_circle_right", 1.0000F, 1.0000F);
+        add("dnt", "dnt_circle_up_left", 1.0000F, 1.0000F);
+        add("dnt", "dnt_circle_up_right", 1.0000F, 1.0000F);
+        add("dnt", "dnt_circle_uturn_left", 1.0000F, 1.0000F);
+        add("dnt", "dnt_circle_uturn_right", 1.0000F, 1.0000F);
+        add("dnt", "dnt_circle_plain", 1.0000F, 1.0000F);
     }
 
     public static List<Style> group(String group) {
